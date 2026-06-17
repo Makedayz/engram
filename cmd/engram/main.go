@@ -985,10 +985,18 @@ func cmdSearch(cfg store.Config) {
 		if r.Project != nil {
 			project = fmt.Sprintf(" | project: %s", *r.Project)
 		}
-		fmt.Printf("[%d] #%d (%s) — %s\n    %s\n    %s%s | scope: %s\n\n",
+		// Surface derived confidence + the evidence behind it, matching mem_search.
+		confidence := fmt.Sprintf(" | confidence: %s (%.2f)", r.ConfidenceLabel, r.Confidence)
+		if r.DuplicateCount > 1 {
+			confidence += fmt.Sprintf(" | confirmed %d×", r.DuplicateCount)
+		}
+		if r.LastSeenAt != nil && strings.TrimSpace(*r.LastSeenAt) != "" {
+			confidence += fmt.Sprintf(" | last seen: %s", timeutil.FormatLocal(*r.LastSeenAt))
+		}
+		fmt.Printf("[%d] #%d (%s) — %s\n    %s\n    %s%s | scope: %s%s\n\n",
 			i+1, r.ID, r.Type, r.Title,
 			truncate(r.Content, 300),
-			timeutil.FormatLocal(r.CreatedAt), project, r.Scope)
+			timeutil.FormatLocal(r.CreatedAt), project, r.Scope, confidence)
 	}
 }
 
