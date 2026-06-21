@@ -1135,6 +1135,14 @@ func handleSearch(s *store.Store, cfg MCPConfig, activity *SessionActivity) serv
 			fmt.Fprintf(&b, "---\nResults above are previews (300 chars). To read the full content of a specific memory, call mem_get_observation(id: <ID>).\n")
 		}
 
+		// Confidence guidance (part D): travels in-band with every result set so the
+		// label is authoritative, not just decorative. Derived from accumulated
+		// evidence (confirmations, pinning, freshness) — never self-reported. Results
+		// are already ordered by it; this tells the agent how to weigh the labels.
+		if len(results) > 0 {
+			fmt.Fprintf(&b, "---\nConfidence reflects accumulated evidence (times confirmed, pinned, freshness), not certainty of truth. Results are ordered by it. Prefer higher-confidence memories; corroborate `unverified`/`tentative` before acting on them.\n")
+		}
+
 		if nudge := activity.NudgeIfNeeded(sessionID); nudge != "" {
 			b.WriteString(nudge)
 		}
